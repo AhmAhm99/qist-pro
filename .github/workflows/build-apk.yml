@@ -18,7 +18,17 @@ jobs:
       - name: Build
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick
+          sudo apt-get install -y librsvg2-bin
+          cat > icon.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+            <rect width="108" height="108" fill="#4f46e5"/>
+            <rect x="30" y="34" width="48" height="44" rx="8" fill="#fff"/>
+            <path d="M30 46V42a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v4z" fill="#c7d2fe"/>
+            <path d="M42 29v9M66 29v9" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+            <path d="M43 62l8 8 15-16" fill="none" stroke="#10b981" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="76" cy="75" r="10" fill="#fbbf24" stroke="#fff" stroke-width="2.5"/>
+          </svg>
+          SVG
           mkdir -p app/www
           cp index.html app/www/
           cd app
@@ -32,9 +42,9 @@ jobs:
           for p in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
             IFS=: read -r d s f <<< "$p"
             r=app/src/main/res/mipmap-$d
-            convert ../../icon.png -resize ${s}x${s} $r/ic_launcher.png
+            rsvg-convert -w $s -h $s ../../icon.svg -o $r/ic_launcher.png
             cp $r/ic_launcher.png $r/ic_launcher_round.png
-            convert ../../icon.png -resize ${f}x${f} $r/ic_launcher_foreground.png
+            rsvg-convert -w $f -h $f ../../icon.svg -o $r/ic_launcher_foreground.png
           done
           chmod +x gradlew
           ./gradlew assembleDebug
