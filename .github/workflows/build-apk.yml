@@ -21,11 +21,19 @@ jobs:
           cp index.html app/www/
           cd app
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/clipboard@7 @capacitor/filesystem@7 @capacitor/share@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/clipboard@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/local-notifications@7 @ebarooni/capacitor-calendar@latest-7
           npx cap init "قسط برو" com.qistpro.app --web-dir=www
           node -e "const f='capacitor.config.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.android={adjustMarginsForEdgeToEdge:'force'};fs.writeFileSync(f,JSON.stringify(c))"
           npx cap add android
           cd android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.READ_CALENDAR"/><uses-permission android:name="android.permission.WRITE_CALENDAR"/></manifest>#' app/src/main/AndroidManifest.xml
+          for p in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
+            IFS=: read -r d s f <<< "$p"
+            r=app/src/main/res/mipmap-$d
+            convert ../../icon.png -resize ${s}x${s} $r/ic_launcher.png
+            cp $r/ic_launcher.png $r/ic_launcher_round.png
+            convert ../../icon.png -resize ${f}x${f} $r/ic_launcher_foreground.png
+          done
           chmod +x gradlew
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
